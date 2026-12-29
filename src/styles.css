@@ -287,6 +287,16 @@ article a,
   max-width: 22rem;
 }
 
+.popup {
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  text-align: center;
+}
+.popup::backdrop {
+  background: rgba(var(--ink-rgb), 0.6);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

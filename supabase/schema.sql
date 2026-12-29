@@ -1,24 +1,52 @@
 -- QBData schema. Run once in the Supabase SQL editor, then run seed.sql.
 -- All page writes go through save_guide(); the tables are read-only to clients
--- except comments.
+-- except comments. Admin actions go through api/admin.ts with the service role.
 
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  username text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
+  -- Lowercase only, so "unique" also means unique regardless of case.
+  username text not null unique check (
+    username ~ '^[a-z0-9_]{3,20}$' and username not in ('admin', 'moderator', 'qbdata')
+  ),
+  is_admin boolean not null default false,
+  banned boolean not null default false,
   created_at timestamptz not null default now()
 );
 
--- The username is the local part of the account's synthetic email.
+-- The username is the local part of the account's synthetic email. The domain must match EMAIL_DOMAIN in
+-- src/auth.tsx: any other address is refused, so the Auth API cannot be used to claim names.
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare
+  v_username text := split_part(new.email, '@', 1);
 begin
-  insert into public.profiles (id, username) values (new.id, split_part(new.email, '@', 1));
+  if new.email is distinct from v_username || '@qbdata.vercel.app' then
+    raise exception 'invalid_email';
+  end if;
+  insert into public.profiles (id, username) values (new.id, v_username);
   return new;
 end $$;
 
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- An account's email can only follow its username (change_username), never be set freely through the Auth API.
+create function public.guard_user_email() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.email is distinct from
+    (select username from public.profiles where id = new.id) || '@qbdata.vercel.app'
+  then
+    raise exception 'email_change_not_allowed';
+  end if;
+  return new;
+end $$;
+
+create trigger on_auth_user_email_change
+  before update of email on auth.users
+  for each row when (new.email is distinct from old.email)
+  execute function public.guard_user_email();
 
 create table public.guides (
   id bigint generated always as identity primary key,
@@ -76,6 +104,23 @@ create table public.comments (
 );
 
 create index comments_guide_idx on public.comments (guide_id, id);
+
+-- Banned accounts can read but not write. Triggers, so security definer functions are covered too.
+create function public.reject_banned() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if exists (select 1 from public.profiles where id = auth.uid() and banned) then
+    raise exception 'banned';
+  end if;
+  return coalesce(new, old);
+end $$;
+
+create trigger reject_banned before insert or update or delete on public.comments
+  for each row execute function public.reject_banned();
+create trigger reject_banned before insert on public.revisions
+  for each row execute function public.reject_banned();
+create trigger reject_banned before update on public.profiles
+  for each row execute function public.reject_banned();
 
 -- Internal: appends a revision and makes it current. Not callable by clients.
 create function public.write_revision(
@@ -226,13 +271,18 @@ grant select on public.profiles, public.guides, public.revisions, public.comment
 grant insert (guide_id, parent_id, body, quote) on public.comments to authenticated;
 grant update (resolved) on public.comments to authenticated;
 grant delete on public.comments to authenticated;
+grant select on public.profiles, public.guides, public.comments to service_role;
+grant update (banned) on public.profiles to service_role;
+grant delete on public.guides, public.comments to service_role;
 
 revoke execute on function
   public.write_revision(bigint, text, text, text, jsonb, text, uuid),
   public.create_guide(text, text, text, jsonb, text, uuid),
   public.save_guide(bigint, bigint, text, text, text, jsonb, text),
   public.change_username(text),
-  public.handle_new_user()
+  public.handle_new_user(),
+  public.guard_user_email(),
+  public.reject_banned()
 from public, anon, authenticated;
 grant execute on function public.save_guide(bigint, bigint, text, text, text, jsonb, text) to authenticated;
 grant execute on function public.change_username(text) to authenticated;

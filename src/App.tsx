@@ -3,7 +3,9 @@ import 'bootstrap/js/dist/dropdown'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './auth'
+import { BanGuard } from './components/BanGuard'
 import { Nav } from './components/Nav'
+import { AdminPage } from './pages/Admin'
 import { LogInPage, SignUpPage } from './pages/Auth'
 import { GuidePage } from './pages/Guide'
 import { HistoryPage } from './pages/History'
@@ -21,6 +23,7 @@ function Pages() {
     <>
       {/* Keyed by path so menus close and page state resets on navigation. */}
       <Nav key={`nav:${pathname}`} />
+      <BanGuard />
       <main className="container-xl mt-3 mb-5 pb-5" key={pathname}>
         <Suspense fallback={<p>Loading</p>}>
           <Routes>
@@ -36,6 +39,7 @@ function Pages() {
             <Route path="/login" element={<LogInPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<p>Not found. <Link to="/">Home</Link></p>} />
           </Routes>
         </Suspense>

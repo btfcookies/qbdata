@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
-import { supabase } from './supabase'
+import { errorText, supabase } from './supabase'
 
 // Accounts are username + password. Supabase Auth needs an email, so one is derived from
 // the username; no mail is ever sent ("Confirm email" must be off in the Supabase project).
@@ -34,17 +34,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 const emailFor = (username: string) => `${username.toLowerCase()}@${EMAIL_DOMAIN}`
 
+const TOO_MANY = 'Too many tries. Wait a minute.'
+
 export async function logIn(username: string, password: string) {
   const { error } = await supabase.auth.signInWithPassword({ email: emailFor(username), password })
-  if (error) {
-    throw new Error(error.code === 'invalid_credentials' ? 'Wrong username or password.' : error.message)
-  }
+  if (!error) return
+  if (error.status === 429) throw new Error(TOO_MANY)
+  // validation_failed: what was typed does not even form an address.
+  const wrong = error.code === 'invalid_credentials' || error.code === 'validation_failed'
+  throw new Error(wrong ? 'Wrong username or password.' : error.message)
 }
 
 export async function signUp(username: string, password: string) {
   const { data, error } = await supabase.auth.signUp({ email: emailFor(username), password })
   if (error) {
-    throw new Error(error.code === 'user_already_exists' ? 'That username is taken.' : error.message)
+    if (error.status === 429) throw new Error(TOO_MANY)
+    if (error.code === 'user_already_exists') throw new Error('That username is taken.')
+    // The database refused the new profile (reserved name, or lost a race for it). supabase-js
+    // drops the error code on a 500, so only the message identifies this.
+    const refused = error.message === 'Database error saving new user'
+    throw new Error(refused ? 'That username is not available.' : error.message)
   }
   if (!data.session) throw new Error('Server setup: turn off "Confirm email" in Supabase Auth.')
 }
@@ -53,7 +62,8 @@ export async function signUp(username: string, password: string) {
 export async function changeUsername(username: string) {
   const { error } = await supabase.rpc('change_username', { p_username: username })
   if (error) {
-    throw new Error(error.code === '23505' ? 'That username is taken.' : error.message)
+    if (error.code === '23514') throw new Error('That username is not available.')
+    throw new Error(error.code === '23505' ? 'That username is taken.' : errorText(error.message))
   }
   // The signed-in username is read from the session's email.
   const { error: refreshError } = await supabase.auth.refreshSession()
