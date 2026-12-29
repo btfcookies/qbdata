@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QBData</title>
+  <meta name="description" content="A community study guide for quiz bowl.">
+  <script>
+    const theme = localStorage.getItem('qbdata:theme')
+    document.documentElement.dataset.theme =
+      theme === 'light' || theme === 'night' ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'light'
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

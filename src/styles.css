@@ -1,0 +1,296 @@
+/* Bootstrap laid out as on qbreader.org, recolored to two colors. "night" swaps them. */
+:root {
+  --ink: #000;
+  --ink-rgb: 0, 0, 0;
+  --paper: #fff;
+  --chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --burger: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000' stroke-linecap='round' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+:root[data-theme='night'] {
+  --ink: #fff;
+  --ink-rgb: 255, 255, 255;
+  --paper: #000;
+  --chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --burger: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23fff' stroke-linecap='round' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  color-scheme: dark;
+}
+
+:root,
+:root[data-theme] {
+  --bs-body-color: var(--ink);
+  --bs-body-color-rgb: var(--ink-rgb);
+  --bs-body-bg: var(--paper);
+  --bs-emphasis-color: var(--ink);
+  --bs-emphasis-color-rgb: var(--ink-rgb);
+  --bs-secondary-color: var(--ink);
+  --bs-secondary-bg: var(--paper);
+  --bs-tertiary-color: var(--ink);
+  --bs-tertiary-bg: var(--paper);
+  --bs-border-color: var(--ink);
+  --bs-heading-color: var(--ink);
+  --bs-link-color: var(--ink);
+  --bs-link-color-rgb: var(--ink-rgb);
+  --bs-link-hover-color: var(--ink);
+  --bs-link-hover-color-rgb: var(--ink-rgb);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+a {
+  text-decoration: none;
+}
+a:hover,
+article a,
+.doc a {
+  text-decoration: underline;
+}
+
+:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+#logo {
+  font-family: Inter, 'Source Sans Pro', sans-serif;
+  font-size: 1.5rem;
+}
+.logo-prefix {
+  font-weight: 800;
+}
+.logo-suffix {
+  font-weight: 400;
+}
+
+.navbar {
+  --bs-navbar-color: var(--ink);
+  --bs-navbar-hover-color: var(--ink);
+  --bs-navbar-active-color: var(--ink);
+  --bs-navbar-brand-color: var(--ink);
+  --bs-navbar-brand-hover-color: var(--ink);
+  --bs-navbar-toggler-icon-bg: var(--burger);
+  --bs-navbar-toggler-border-color: var(--ink);
+}
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+.btn {
+  --bs-btn-color: var(--ink);
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-color: var(--paper);
+  --bs-btn-hover-bg: var(--ink);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-color: var(--paper);
+  --bs-btn-active-bg: var(--ink);
+  --bs-btn-active-border-color: var(--ink);
+  --bs-btn-disabled-color: var(--ink);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--ink);
+  --bs-btn-disabled-opacity: 1;
+}
+.btn:disabled {
+  border-style: dashed;
+}
+.btn-primary {
+  --bs-btn-color: var(--paper);
+  --bs-btn-bg: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--paper);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--paper);
+}
+.btn-outline-primary {
+  --bs-btn-border-color: var(--ink);
+}
+.btn-link {
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-border-color: transparent;
+}
+.btn-link:disabled {
+  border-style: solid;
+}
+.btn-close:focus {
+  box-shadow: none;
+}
+.btn-close {
+  --bs-btn-close-opacity: 1;
+  --bs-btn-close-hover-opacity: 1;
+}
+:root[data-theme='night'] .btn-close {
+  filter: invert(1);
+}
+
+.form-control,
+.form-control:focus,
+.form-select,
+.form-select:focus {
+  color: var(--ink);
+  background-color: var(--paper);
+  border-color: var(--ink);
+}
+.form-control::placeholder {
+  color: var(--ink);
+  font-style: italic;
+  opacity: 0.6;
+}
+.form-select {
+  --bs-form-select-bg-img: var(--chevron);
+}
+
+.card {
+  --bs-card-bg: var(--paper);
+  --bs-card-cap-bg: var(--paper);
+  --bs-card-border-color: var(--ink);
+}
+
+.list-group {
+  --bs-list-group-bg: var(--paper);
+  --bs-list-group-color: var(--ink);
+  --bs-list-group-border-color: var(--ink);
+  --bs-list-group-action-color: var(--ink);
+  --bs-list-group-action-hover-color: var(--paper);
+  --bs-list-group-action-hover-bg: var(--ink);
+  --bs-list-group-action-active-color: var(--paper);
+  --bs-list-group-action-active-bg: var(--ink);
+}
+.list-group-item.selected {
+  border-left-width: 6px;
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--paper);
+  --bs-dropdown-color: var(--ink);
+  --bs-dropdown-border-color: var(--ink);
+  --bs-dropdown-link-color: var(--ink);
+  --bs-dropdown-link-hover-color: var(--paper);
+  --bs-dropdown-link-hover-bg: var(--ink);
+  --bs-dropdown-link-active-color: var(--paper);
+  --bs-dropdown-link-active-bg: var(--ink);
+}
+
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--ink);
+  --bs-nav-tabs-link-hover-border-color: var(--ink);
+  --bs-nav-tabs-link-active-color: var(--paper);
+  --bs-nav-tabs-link-active-bg: var(--ink);
+  --bs-nav-tabs-link-active-border-color: var(--ink);
+}
+
+.breadcrumb {
+  --bs-breadcrumb-divider-color: var(--ink);
+  --bs-breadcrumb-item-active-color: var(--ink);
+}
+
+.table {
+  --bs-table-bg: var(--paper);
+  --bs-table-color: var(--ink);
+  --bs-table-border-color: var(--ink);
+}
+
+.alert {
+  --bs-alert-color: var(--ink);
+  --bs-alert-border-color: var(--ink);
+  --bs-alert-border: 2px solid var(--ink);
+}
+
+::selection {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.toc {
+  top: 1rem;
+}
+.toc li {
+  margin-bottom: 0.25rem;
+}
+
+/* Page text, shared by the reader and the editor. */
+.doc {
+  overflow-wrap: break-word;
+}
+.doc h2 {
+  font-size: 1.4rem;
+  margin-top: 1.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--ink);
+}
+.doc h3 {
+  font-size: 1.15rem;
+  margin-top: 1rem;
+}
+.doc blockquote,
+.quote {
+  border-left: 3px solid var(--ink);
+  padding-left: 0.75rem;
+}
+.quote {
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+
+.sheet-column {
+  max-width: 52rem;
+}
+.sheet {
+  border: 1px solid var(--ink);
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.sheet .tiptap {
+  min-height: 60vh;
+  padding: clamp(1rem, 5vw, 4rem);
+}
+.sheet .tiptap:focus-visible {
+  outline-offset: -4px;
+}
+
+.pre-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reply {
+  border-top: 1px solid var(--ink);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+.diff ins {
+  text-decoration: none;
+  color: var(--paper);
+  background: var(--ink);
+}
+.diff del {
+  text-decoration: line-through;
+}
+
+.auth {
+  max-width: 22rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}

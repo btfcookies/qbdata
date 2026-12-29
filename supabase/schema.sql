@@ -1,0 +1,216 @@
+-- QBData schema. Run once in the Supabase SQL editor, then run seed.sql.
+-- All page writes go through save_guide(); the tables are read-only to clients
+-- except comments.
+
+create table public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  username text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
+  created_at timestamptz not null default now()
+);
+
+-- The username is the local part of the account's synthetic email.
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, username) values (new.id, split_part(new.email, '@', 1));
+  return new;
+end $$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create table public.guides (
+  id bigint generated always as identity primary key,
+  slug text not null unique,
+  title text not null,
+  -- Keep level and category in step with src/taxonomy.ts.
+  level text not null check (level in ('middle-school', 'high-school', 'college')),
+  category text not null check (category in (
+    'literature', 'history', 'science', 'fine-arts', 'religion', 'mythology',
+    'philosophy', 'social-science', 'geography', 'current-events', 'pop-culture'
+  )),
+  current_revision bigint,
+  updated_at timestamptz not null default now(),
+  search tsvector not null default ''
+);
+
+create index guides_section_idx on public.guides (level, category, title);
+create index guides_search_idx on public.guides using gin (search);
+
+create table public.revisions (
+  id bigint generated always as identity primary key,
+  guide_id bigint not null references public.guides (id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 150),
+  level text not null,
+  category text not null,
+  content jsonb not null check (
+    content ->> 'type' is not distinct from 'doc' and octet_length(content::text) <= 200000
+  ),
+  chars integer not null,
+  summary text not null default '' check (char_length(summary) <= 200),
+  author_id uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index revisions_guide_idx on public.revisions (guide_id, id desc);
+create index revisions_recent_idx on public.revisions (created_at desc);
+
+alter table public.guides
+  add constraint guides_current_revision_fkey
+  foreign key (current_revision) references public.revisions (id);
+
+create table public.comments (
+  id bigint generated always as identity primary key,
+  guide_id bigint not null references public.guides (id) on delete cascade,
+  parent_id bigint,
+  author_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  body text not null check (char_length(btrim(body)) between 1 and 2000),
+  quote text check (char_length(quote) <= 300),
+  resolved boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (id, guide_id),
+  -- A reply belongs to the same guide as its parent. Admin deletes take replies with them;
+  -- users cannot delete a comment that has replies (see delete_own_comment).
+  foreign key (parent_id, guide_id) references public.comments (id, guide_id) on delete cascade
+);
+
+create index comments_guide_idx on public.comments (guide_id, id);
+
+-- Internal: appends a revision and makes it current. Not callable by clients.
+create function public.write_revision(
+  p_guide_id bigint, p_title text, p_level text, p_category text, p_content jsonb, p_summary text, p_author uuid
+) returns void
+language plpgsql set search_path = '' as $$
+declare
+  v_text text;
+  v_revision bigint;
+begin
+  select coalesce(string_agg(t #>> '{}', ' '), '') into v_text
+  from jsonb_path_query(p_content, 'strict $.**.text') as t;
+
+  insert into public.revisions (guide_id, title, level, category, content, chars, summary, author_id)
+  values (p_guide_id, p_title, p_level, p_category, p_content, char_length(v_text), p_summary, p_author)
+  returning id into v_revision;
+
+  update public.guides set
+    title = p_title,
+    level = p_level,
+    category = p_category,
+    current_revision = v_revision,
+    updated_at = now(),
+    search = setweight(to_tsvector('english', p_title), 'A') || to_tsvector('english', v_text)
+  where id = p_guide_id;
+end $$;
+
+-- Internal: creates a guide under a unique slug.
+create function public.create_guide(
+  p_title text, p_level text, p_category text, p_content jsonb, p_summary text, p_author uuid
+) returns text
+language plpgsql set search_path = '' as $$
+declare
+  v_base text;
+  v_slug text;
+  v_id bigint;
+  n integer := 1;
+begin
+  v_base := left(trim(both '-' from regexp_replace(
+    lower(regexp_replace(normalize(p_title, NFKD), '[\u0300-\u036f]', '', 'g')),
+    '[^a-z0-9]+', '-', 'g')), 80);
+  if v_base = '' then v_base := 'guide'; end if;
+  v_slug := v_base;
+  loop
+    insert into public.guides (slug, title, level, category) values (v_slug, p_title, p_level, p_category)
+    on conflict (slug) do nothing
+    returning id into v_id;
+    exit when v_id is not null;
+    n := n + 1;
+    v_slug := v_base || '-' || n;
+  end loop;
+  perform public.write_revision(v_id, p_title, p_level, p_category, p_content, p_summary, p_author);
+  return v_slug;
+end $$;
+
+-- The only client write path for pages. p_guide_id null creates a guide.
+-- p_base_revision must be the revision the editor started from, else 'edit_conflict'.
+create function public.save_guide(
+  p_guide_id bigint, p_base_revision bigint, p_title text, p_level text, p_category text,
+  p_content jsonb, p_summary text
+) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_title text := btrim(p_title);
+  v_current bigint;
+  v_slug text;
+begin
+  if auth.uid() is null then
+    raise exception 'not_signed_in';
+  end if;
+
+  if p_guide_id is null then
+    return public.create_guide(v_title, p_level, p_category, p_content, coalesce(p_summary, ''), auth.uid());
+  end if;
+
+  select current_revision, slug into v_current, v_slug
+  from public.guides where id = p_guide_id for update;
+  if not found then
+    raise exception 'guide_not_found';
+  end if;
+  if v_current is distinct from p_base_revision then
+    raise exception 'edit_conflict';
+  end if;
+
+  perform public.write_revision(p_guide_id, v_title, p_level, p_category, p_content, coalesce(p_summary, ''), auth.uid());
+  return v_slug;
+end $$;
+
+create function public.search_guides(q text)
+returns table (slug text, title text, level text, category text, updated_at timestamptz)
+language sql stable set search_path = '' as $$
+  select g.slug, g.title, g.level, g.category, g.updated_at
+  from public.guides g
+  where btrim(q) <> ''
+    and (position(lower(btrim(q)) in lower(g.title)) > 0 or g.search @@ websearch_to_tsquery('english', q))
+  order by
+    position(lower(btrim(q)) in lower(g.title)) > 0 desc,
+    ts_rank(g.search, websearch_to_tsquery('english', q)) desc,
+    g.title
+  limit 50
+$$;
+
+-- Access rules
+alter table public.profiles enable row level security;
+alter table public.guides enable row level security;
+alter table public.revisions enable row level security;
+alter table public.comments enable row level security;
+
+create policy read_profiles on public.profiles for select using (true);
+create policy read_guides on public.guides for select using (true);
+create policy read_revisions on public.revisions for select using (true);
+create policy read_comments on public.comments for select using (true);
+create policy add_comment on public.comments for insert to authenticated
+  with check (author_id = auth.uid());
+-- Anyone signed in may resolve or reopen; the column grant limits updates to "resolved".
+create policy resolve_comment on public.comments for update to authenticated
+  using (true) with check (true);
+-- A function, because a policy cannot query its own table directly.
+create function public.has_replies(comment_id bigint) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.comments where parent_id = comment_id)
+$$;
+create policy delete_own_comment on public.comments for delete to authenticated
+  using (author_id = auth.uid() and not public.has_replies(id));
+
+revoke all on public.profiles, public.guides, public.revisions, public.comments from anon, authenticated;
+grant select on public.profiles, public.guides, public.revisions, public.comments to anon, authenticated;
+grant insert (guide_id, parent_id, body, quote) on public.comments to authenticated;
+grant update (resolved) on public.comments to authenticated;
+grant delete on public.comments to authenticated;
+
+revoke execute on function
+  public.write_revision(bigint, text, text, text, jsonb, text, uuid),
+  public.create_guide(text, text, text, jsonb, text, uuid),
+  public.save_guide(bigint, bigint, text, text, text, jsonb, text),
+  public.handle_new_user()
+from public, anon, authenticated;
+grant execute on function public.save_guide(bigint, bigint, text, text, text, jsonb, text) to authenticated;
