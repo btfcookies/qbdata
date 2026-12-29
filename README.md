@@ -11,8 +11,9 @@ them in a document-style editor; every publish is kept in history and can be com
 
 1. Create a project at https://supabase.com.
 2. Open **SQL Editor**, run `supabase/schema.sql`, then run `supabase/seed.sql` (sample guides).
-3. Open **Authentication > Sign In / Providers**. Under **Email**, turn **Confirm email** off and set the minimum
-   password length to 8. Accounts are username and password only, so no mail is ever sent.
+3. Open **Authentication > Sign In / Providers**. Under **User Signups** at the top, turn **Confirm email** off and save.
+   Keep the **Email** provider on, and set its minimum password length to 8. Accounts are username and password only,
+   so no mail is ever sent.
 4. Copy the project URL and the anon (publishable) key from **Project Settings > API**.
 
 ## Run locally
