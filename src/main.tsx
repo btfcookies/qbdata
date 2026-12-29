@@ -16,7 +16,8 @@ if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
 } else {
   root.render(
     <p className="container-xl mt-3">
-      Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>. See README.md.
+      Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>, or run <code>npm run local</code>. See
+      .github/CONTRIBUTING.md.
     </p>,
   )
 }

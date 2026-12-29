@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "local": "node scripts/local.js",
+    "local:reset": "supabase db reset",
+    "local:stop": "supabase stop",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
@@ -27,6 +30,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "supabase": "^3.8.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

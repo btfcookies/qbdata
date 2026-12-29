@@ -1,0 +1,30 @@
+# Settings for the local stack that `npm run local` starts. The hosted project is configured in its dashboard.
+project_id = "qbdata"
+
+# schema.sql and seed.sql are the same files the hosted project is set up with.
+[db.seed]
+sql_paths = ["./schema.sql", "./seed.sql"]
+
+# Accounts are username and password only (src/auth.tsx).
+[auth]
+site_url = "http://localhost:5173"
+minimum_password_length = 8
+
+[auth.email]
+enable_confirmations = false
+
+# Services the site does not use.
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[local_smtp]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

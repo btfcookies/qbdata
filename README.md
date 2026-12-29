@@ -1,50 +1,28 @@
-# QBData
+# btfcookies/qbdata
 
-A community-maintained quiz bowl study guide. React, TypeScript, Vite, Bootstrap and Supabase.
+A community maintained quiz bowl study guide, with guides for Middle School, High School, and College by category.
+Inspired by [QBReader](https://www.qbreader.org/).
+Live at [qbdata.vercel.app](https://qbdata.vercel.app).
 
-Live at https://qbdata.vercel.app. Pushes to `main` deploy automatically.
+## Running the Server
 
-Guides are split into Middle School, High School and College, then by category. Signed-in users write and edit
-them in a document-style editor; every publish is kept in history and can be compared or restored. Usernames and
-passwords can be changed under **Settings**.
+Please read the [contributing guidelines](.github/CONTRIBUTING.md#running-the-server) for instructions on how to run the server.
 
-## Set up Supabase (once)
+## Contributing
 
-1. Create a project at https://supabase.com.
-2. Open **SQL Editor**, run `supabase/schema.sql`, then run `supabase/seed.sql` (sample guides).
-3. Open **Authentication > Sign In / Providers**. Under **User Signups** at the top, turn **Confirm email** off and save.
-   Keep the **Email** provider on, and set its minimum password length to 8. Accounts are username and password only,
-   so no mail is ever sent.
-4. Copy the project URL and the anon (publishable) key from **Project Settings > API**.
+Pull requests and Github issues are welcome!
+Please read the [contributing guidelines](.github/CONTRIBUTING.md) before making changes.
 
-## Run locally
+### Study Guides
 
-```sh
-cp .env.example .env.local   # paste in the URL and key
-npm install
-npm run dev
-```
+Guides are not stored in this repository. To write or fix one, sign up on [the site](https://qbdata.vercel.app) and edit it there.
 
-`npm run build` type-checks and builds.
+## Tech Stack
 
-## Deploy to Vercel
+qbdata uses:
 
-```sh
-vercel link
-vercel env add VITE_SUPABASE_URL production
-vercel env add VITE_SUPABASE_ANON_KEY production
-vercel deploy --prod
-```
-
-## Moderation
-
-- Vandalism: open the guide's **History**, view a good version, **Restore this version**.
-- Removing a guide or a user: delete the row in the Supabase dashboard (`guides`, or **Authentication > Users**).
-  A deleted user's page edits stay; their comments, and any replies to them, are removed.
-
-## Limits
-
-- Passwords cannot be reset, since accounts have no email address.
-- Accounts use an address at `EMAIL_DOMAIN` (`src/auth.tsx`). A fork must set it to its own domain; Supabase rejects
-  domains that do not resolve. Changing it after people sign up locks them out.
-- The sample guides have not been independently fact-checked.
+- [Vercel](https://vercel.com/) to host the site and the admin function
+- [Supabase](https://supabase.com/) (Postgres) to store accounts, guides, and comments
+- [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), and [Vite](https://vite.dev/) for the frontend
+- [Bootstrap](https://getbootstrap.com/) for styling
+- [Tiptap](https://tiptap.dev/) for the guide editor
