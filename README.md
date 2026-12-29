@@ -1,6 +1,6 @@
 # btfcookies/qbdata
 
-A community maintained quiz bowl study guide, with guides for Middle School, High School, and College by category.
+A community maintained quiz bowl study guide.
 Inspired by [QBReader](https://www.qbreader.org/).
 Live at [qbdata.vercel.app](https://qbdata.vercel.app).
 
