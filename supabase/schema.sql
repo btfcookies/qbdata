@@ -164,6 +164,26 @@ begin
   return v_slug;
 end $$;
 
+-- The username is both profiles.username and the local part of the account's email, so both change together.
+-- The profiles constraints reject invalid (23514) and taken (23505) names.
+create function public.change_username(p_username text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_username text := lower(p_username);
+  v_email text;
+begin
+  if auth.uid() is null then
+    raise exception 'not_signed_in';
+  end if;
+
+  update public.profiles set username = v_username where id = auth.uid();
+  update auth.users set email = v_username || '@' || split_part(email, '@', 2), updated_at = now()
+  where id = auth.uid()
+  returning email into v_email;
+  update auth.identities set identity_data = jsonb_set(identity_data, '{email}', to_jsonb(v_email)), updated_at = now()
+  where user_id = auth.uid() and provider = 'email';
+end $$;
+
 create function public.search_guides(q text)
 returns table (slug text, title text, level text, category text, updated_at timestamptz)
 language sql stable set search_path = '' as $$
@@ -211,6 +231,8 @@ revoke execute on function
   public.write_revision(bigint, text, text, text, jsonb, text, uuid),
   public.create_guide(text, text, text, jsonb, text, uuid),
   public.save_guide(bigint, bigint, text, text, text, jsonb, text),
+  public.change_username(text),
   public.handle_new_user()
 from public, anon, authenticated;
 grant execute on function public.save_guide(bigint, bigint, text, text, text, jsonb, text) to authenticated;
+grant execute on function public.change_username(text) to authenticated;

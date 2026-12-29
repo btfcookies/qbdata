@@ -50,7 +50,6 @@ function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
         minLength={signingUp ? 8 : undefined}
         required
       />
-      {signingUp && <p><small>No email needed, so passwords cannot be reset. Keep yours safe.</small></p>}
       <button className="btn btn-primary w-100 mb-3" disabled={busy}>{signingUp ? 'Sign up' : 'Log in'}</button>
       <Link to={{ pathname: signingUp ? '/login' : '/signup', search: params.toString() }}>
         {signingUp ? 'Log in instead' : 'Create an account'}

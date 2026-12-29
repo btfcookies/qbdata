@@ -10,6 +10,7 @@ import { HistoryPage } from './pages/History'
 import { Home } from './pages/Home'
 import { LevelPage } from './pages/Level'
 import { RandomPage, RecentPage, SearchPage } from './pages/Lists'
+import { SettingsPage } from './pages/Settings'
 
 // The editor is the only page that needs Tiptap.
 const EditPage = lazy(() => import('./pages/Edit'))
@@ -34,6 +35,7 @@ function Pages() {
             <Route path="/random" element={<RandomPage />} />
             <Route path="/login" element={<LogInPage />} />
             <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<p>Not found. <Link to="/">Home</Link></p>} />
           </Routes>
         </Suspense>

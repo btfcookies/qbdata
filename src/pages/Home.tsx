@@ -45,7 +45,6 @@ export function Home() {
           <div className="card">
             <div className="card-body">
               <h5>Contribute</h5>
-              <p>Anyone can write or fix a guide.</p>
               <Link className="btn btn-primary me-2" to="/new">New guide</Link>
               {user === null && <Link className="btn btn-outline-primary" to="/signup">Sign up</Link>}
             </div>

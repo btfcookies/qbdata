@@ -49,4 +49,22 @@ export async function signUp(username: string, password: string) {
   if (!data.session) throw new Error('Server setup: turn off "Confirm email" in Supabase Auth.')
 }
 
+// An RPC, because Auth only changes an email after mail to the new address is confirmed.
+export async function changeUsername(username: string) {
+  const { error } = await supabase.rpc('change_username', { p_username: username })
+  if (error) {
+    throw new Error(error.code === '23505' ? 'That username is taken.' : error.message)
+  }
+  // The signed-in username is read from the session's email.
+  const { error: refreshError } = await supabase.auth.refreshSession()
+  if (refreshError) throw new Error(refreshError.message)
+}
+
+export async function changePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) {
+    throw new Error(error.code === 'reauthentication_needed' ? 'Log out, log in again, then retry.' : error.message)
+  }
+}
+
 export const logOut = () => supabase.auth.signOut()

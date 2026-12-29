@@ -5,7 +5,8 @@ A community-maintained quiz bowl study guide. React, TypeScript, Vite, Bootstrap
 Live at https://qbdata.vercel.app. Pushes to `main` deploy automatically.
 
 Guides are split into Middle School, High School and College, then by category. Signed-in users write and edit
-them in a document-style editor; every publish is kept in history and can be compared or restored.
+them in a document-style editor; every publish is kept in history and can be compared or restored. Usernames and
+passwords can be changed under **Settings**.
 
 ## Set up Supabase (once)
 
