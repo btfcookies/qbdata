@@ -2,6 +2,8 @@
 
 A community-maintained quiz bowl study guide. React, TypeScript, Vite, Bootstrap and Supabase.
 
+Live at https://qbdata.vercel.app. Pushes to `main` deploy automatically.
+
 Guides are split into Middle School, High School and College, then by category. Signed-in users write and edit
 them in a document-style editor; every publish is kept in history and can be compared or restored.
 
@@ -41,5 +43,6 @@ vercel deploy --prod
 ## Limits
 
 - Passwords cannot be reset, since accounts have no email address.
-- If sign-up reports an invalid email address, change `EMAIL_DOMAIN` in `src/auth.tsx` to a domain you own.
+- Accounts use an address at `EMAIL_DOMAIN` (`src/auth.tsx`). A fork must set it to its own domain; Supabase rejects
+  domains that do not resolve. Changing it after people sign up locks them out.
 - The sample guides have not been independently fact-checked.

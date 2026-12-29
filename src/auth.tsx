@@ -4,7 +4,8 @@ import { supabase } from './supabase'
 
 // Accounts are username + password. Supabase Auth needs an email, so one is derived from
 // the username; no mail is ever sent ("Confirm email" must be off in the Supabase project).
-const EMAIL_DOMAIN = 'users.qbdata.app'
+// Supabase rejects domains that do not resolve. This one is the site's own and takes no mail.
+const EMAIL_DOMAIN = 'qbdata.vercel.app'
 export const USERNAME_PATTERN = '[A-Za-z0-9_]{3,20}'
 
 export interface User {
