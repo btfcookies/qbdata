@@ -2,6 +2,7 @@ import 'bootstrap/js/dist/collapse'
 import 'bootstrap/js/dist/dropdown'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
+import { Analytics } from '@vercel/analytics/react'
 import { AuthProvider } from './auth'
 import { BanGuard } from './components/BanGuard'
 import { Nav } from './components/Nav'
@@ -53,6 +54,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Pages />
+        <Analytics />
       </BrowserRouter>
     </AuthProvider>
   )
