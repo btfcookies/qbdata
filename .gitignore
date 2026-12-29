@@ -3,3 +3,5 @@ dist
 .env
 .env.local
 .vercel
+# Saved NAQT pages and the SQL made from them (scripts/import-naqt.js).
+naqt

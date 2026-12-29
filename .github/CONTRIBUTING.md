@@ -32,6 +32,21 @@ Changes to files in `src/` show up as soon as you save.
    `update public.profiles set is_admin = true where username = 'yourname';` with your username in lowercase.
 3. Go to localhost:5173/admin. The admin secret is `local`.
 
+# Importing NAQT Articles
+
+NAQT's notice on each [You Gotta Know](https://www.naqt.com/you-gotta-know/) article permits copies only if that
+paragraph is kept and nothing is changed, and forbids putting the article into AI tools. NAQT's site also refuses
+automated downloads, so save the pages yourself:
+
+1. Open an article in your browser and press Ctrl+S (Cmd+S on a Mac). Choose **HTML only**.
+2. Put the file in `naqt/<category>/`, using a category from `src/taxonomy.ts`, such as `naqt/history/`.
+3. Run `node scripts/import-naqt.js` (Node.js 22.18 or newer). It writes `naqt/import.sql` only if every page converts
+   with its text intact.
+4. Once, on a database created before this feature, run `supabase/add-guide-source.sql` in the SQL Editor.
+5. Run `naqt/import.sql` in the SQL Editor. Articles already imported are skipped.
+
+Imported guides are High School level and read-only. Do not paste their text into an AI tool, or commit it.
+
 # Code Structure
 
 All code that is sent to the **client** is located in `src/`, with one file per screen in `src/pages/` and shared

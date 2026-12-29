@@ -17,9 +17,11 @@ export function GuideHeader({ guide, tab }: { guide: Guide; tab: 'read' | 'histo
         <li className="nav-item">
           <Link className={`nav-link${tab === 'read' ? ' active' : ''}`} to={`/g/${guide.slug}`}>Read</Link>
         </li>
-        <li className="nav-item">
-          <Link className="nav-link" to={`/g/${guide.slug}/edit`}>Edit</Link>
-        </li>
+        {!guide.source_url && (
+          <li className="nav-item">
+            <Link className="nav-link" to={`/g/${guide.slug}/edit`}>Edit</Link>
+          </li>
+        )}
         <li className="nav-item">
           <Link className={`nav-link${tab === 'history' ? ' active' : ''}`} to={`/g/${guide.slug}/history`}>History</Link>
         </li>

@@ -39,6 +39,8 @@ function renderText(node: DocNode, key: number) {
     if (mark?.type === 'bold') out = <strong>{out}</strong>
     else if (mark?.type === 'italic') out = <em>{out}</em>
     else if (mark?.type === 'underline') out = <u>{out}</u>
+    else if (mark?.type === 'superscript') out = <sup>{out}</sup>
+    else if (mark?.type === 'subscript') out = <sub>{out}</sub>
     else if (mark?.type === 'link') {
       const href = safeHref(mark.attrs?.href)
       if (href) out = <a href={href} rel="noopener noreferrer nofollow ugc">{out}</a>

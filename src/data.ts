@@ -25,6 +25,8 @@ export interface Revision {
 export interface Guide {
   id: number
   slug: string
+  /** Where a republished article came from. Such guides are read-only. */
+  source_url: string | null
   revision: Revision
 }
 
@@ -54,7 +56,7 @@ export async function fetchGuide(slug: string): Promise<Guide | null> {
   return unwrap<Guide | null>(
     supabase
       .from('guides')
-      .select(`id,slug,revision:revisions!guides_current_revision_fkey(${REVISION_COLUMNS})`)
+      .select(`id,slug,source_url,revision:revisions!guides_current_revision_fkey(${REVISION_COLUMNS})`)
       .eq('slug', slug)
       .maybeSingle(),
   )

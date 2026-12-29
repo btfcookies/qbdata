@@ -122,7 +122,7 @@ export function HistoryPage() {
           {(shown.error || failure) && <div className="alert">{shown.error || failure}</div>}
           {shown.data && (
             <>
-              {user && shown.data.after.id !== guide.revision.id && (
+              {user && !guide.source_url && shown.data.after.id !== guide.revision.id && (
                 <button className="btn btn-primary mb-3" disabled={busy} onClick={() => restore(shown.data!.after)}>
                   Restore this version
                 </button>

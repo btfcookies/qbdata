@@ -59,6 +59,8 @@ create table public.guides (
     'philosophy', 'social-science', 'geography', 'current-events', 'pop-culture'
   )),
   current_revision bigint,
+  -- Set for articles republished from elsewhere: the original's address. Such guides are read-only.
+  source_url text check (source_url ~ '^https://'),
   updated_at timestamptz not null default now(),
   search tsvector not null default ''
 );
@@ -187,6 +189,7 @@ declare
   v_title text := btrim(p_title);
   v_current bigint;
   v_slug text;
+  v_source text;
 begin
   if auth.uid() is null then
     raise exception 'not_signed_in';
@@ -196,10 +199,13 @@ begin
     return public.create_guide(v_title, p_level, p_category, p_content, coalesce(p_summary, ''), auth.uid());
   end if;
 
-  select current_revision, slug into v_current, v_slug
+  select current_revision, slug, source_url into v_current, v_slug, v_source
   from public.guides where id = p_guide_id for update;
   if not found then
     raise exception 'guide_not_found';
+  end if;
+  if v_source is not null then
+    raise exception 'guide_locked';
   end if;
   if v_current is distinct from p_base_revision then
     raise exception 'edit_conflict';

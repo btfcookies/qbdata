@@ -50,7 +50,16 @@ export function GuidePage() {
             <DocView doc={revision.content} />
           </article>
           <hr />
-          <small>Last edited {formatDate(revision.created_at)} by {revision.author?.username ?? 'QBData'}</small>
+          <small>
+            {guide.source_url ? (
+              <>
+                From <a href={guide.source_url}>NAQT You Gotta Know</a>. © National Academic Quiz Tournaments, LLC.
+                Reproduced unchanged, so it cannot be edited here.
+              </>
+            ) : (
+              <>Last edited {formatDate(revision.created_at)} by {revision.author?.username ?? 'QBData'}</>
+            )}
+          </small>
         </div>
         <aside className="col-lg-3">
           <Comments guideId={guide.id} article={article} />

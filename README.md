@@ -17,6 +17,14 @@ Please read the [contributing guidelines](.github/CONTRIBUTING.md) before making
 
 Guides are not stored in this repository. To write or fix one, sign up on [the site](https://qbdata.vercel.app) and edit it there.
 
+## Credits
+
+Some guides are [You Gotta Know](https://www.naqt.com/you-gotta-know/) articles,
+© [National Academic Quiz Tournaments, LLC](https://www.naqt.com/) (NAQT). NAQT allows each article to be
+distributed as long as its appropriate-use paragraph is kept and the article is not sold or changed, so these guides
+are read-only and link to the original. Their notice also forbids putting an article into AI tools. The articles are
+not covered by anything else in this repository. qbdata is not affiliated with or endorsed by NAQT.
+
 ## Tech Stack
 
 qbdata uses:

@@ -169,6 +169,7 @@ export default function EditPage() {
   // `version` changes on discard, so the form restarts from the latest saved page.
   const { data: guide, error } = useLoad(async () => (slug ? fetchGuide(slug) : null), `${slug ?? ''}:${version}`)
 
+  if (guide?.source_url) return <p><Link to={`/g/${guide.slug}`}>{guide.revision.title}</Link> is read-only.</p>
   if (user === null) {
     const next = encodeURIComponent(location.pathname + location.search)
     return <p><Link to={`/login?next=${next}`}>Log in</Link> or <Link to={`/signup?next=${next}`}>sign up</Link> to edit.</p>
